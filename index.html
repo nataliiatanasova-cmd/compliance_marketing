@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NuraCalm — Launch Social Post · Compliance Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ffffff;
+    --panel:#fafafb;
+    --canvas-bg:#f3f3f5;
+    --border:#e6e6e9;
+    --text-pri:#1a1a1b;
+    --text-sec:#71717a;
+    --accent:#7c5cff;
+    --accent-light:#eeeaff;
+    --high:#d01b28;
+    --high-bg:#fce9ea;
+    --medium:#d98b0b;
+    --medium-bg:#fff6e0;
+    --chip-bg:#f4f4f6;
+    --success:#1f9d55;
+    --success-bg:#e8f8ee;
+    --slate:#4b4f66;
+    --slate-bg:#eceef4;
+    --radius-lg:12px;
+    --radius-md:10px;
+    --radius-sm:8px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text-pri);background:var(--bg);}
+  .app{display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    height:56px;flex:0 0 56px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 20px;border-bottom:1px solid var(--border);background:var(--bg);
+  }
+  .topbar-left{display:flex;align-items:center;gap:12px;}
+  .back-icon{color:var(--text-sec);font-size:16px;cursor:pointer;}
+  .doc-title{font-size:14px;font-weight:600;}
+  .pill{padding:4px 10px;border-radius:100px;font-size:12px;font-weight:500;}
+  .pill.status{background:var(--accent-light);color:var(--accent);}
+  .pill.ready{background:var(--success-bg);color:var(--success);}
+  .btn{border:none;cursor:pointer;font-family:inherit;}
+  .btn-primary{background:var(--accent);color:#fff;font-size:13px;font-weight:500;padding:8px 14px;border-radius:var(--radius-sm);}
+  .btn-primary:hover{background:#6a4bf0;}
+
+  /* ---------- Content row ---------- */
+  .content-row{flex:1;display:flex;min-height:0;}
+  .v-divider{width:1px;background:var(--border);flex:0 0 1px;}
+
+  /* ---------- Left panel ---------- */
+  .left-panel{width:280px;flex:0 0 280px;background:var(--panel);padding:16px;overflow-y:auto;}
+  .panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+  .panel-header h2{font-size:14px;font-weight:600;margin:0;}
+  .add-version{color:var(--accent);font-size:16px;font-weight:500;cursor:pointer;background:none;border:none;line-height:1;}
+  .version-card{border:1px solid var(--border);border-radius:var(--radius-md);padding:12px;margin-bottom:10px;background:var(--bg);cursor:pointer;transition:border-color .15s;}
+  .version-card:hover{border-color:#c9c2f7;}
+  .version-card.current{border:1.5px solid var(--accent);}
+  .version-name-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+  .version-name-left{display:flex;align-items:center;gap:6px;}
+  .version-name{font-size:13px;font-weight:600;outline:none;}
+  .version-name[contenteditable="true"]{background:var(--accent-light);border-radius:4px;padding:0 4px;}
+  .rename-icon{font-size:11px;color:var(--text-sec);cursor:pointer;}
+  .current-chip{background:var(--accent-light);color:var(--accent);font-size:10px;font-weight:500;padding:2px 8px;border-radius:100px;}
+  .version-meta{font-size:12px;color:var(--text-sec);margin:0;line-height:1.5;}
+  .version-meta.small{font-size:11px;}
+  .version-status-slot{margin-top:6px;}
+
+  .audit-mini{margin-top:20px;}
+  .audit-mini h2{font-size:13px;font-weight:600;margin:0 0 10px;}
+  .audit-list{list-style:none;margin:0;padding:0;}
+  .audit-item{display:flex;gap:10px;padding:0 0 14px;position:relative;}
+  .audit-item::before{content:"";position:absolute;left:4px;top:14px;bottom:0;width:1px;background:var(--border);}
+  .audit-item:last-child::before{display:none;}
+  .audit-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:0 0 9px;margin-top:3px;position:relative;z-index:1;border:2px solid var(--bg);}
+  .audit-time{font-size:10px;color:var(--text-sec);font-weight:600;min-width:60px;}
+  .audit-text{font-size:12px;line-height:1.45;}
+  .audit-text .sub{color:var(--text-sec);}
+
+  /* ---------- Center column ---------- */
+  .center-column{flex:1;display:flex;flex-direction:column;min-width:0;}
+  .toolbar{height:44px;flex:0 0 44px;display:flex;align-items:center;justify-content:center;gap:18px;
+    border-bottom:1px solid var(--border);color:var(--text-sec);font-size:13px;}
+  .toolbar span{cursor:pointer;}
+  .toolbar span.zoom-pct{font-weight:500;color:var(--text-pri);}
+  .canvas-bg{flex:1;background:var(--canvas-bg);display:flex;align-items:center;justify-content:center;overflow:auto;padding:40px 0;}
+
+  .post-card{width:420px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);
+    box-shadow:0 4px 16px rgba(0,0,0,0.08);overflow:hidden;}
+  .post-header{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;}
+  .avatar{width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:600;
+    display:flex;align-items:center;justify-content:center;flex:0 0 36px;}
+  .name-col{flex:1;}
+  .brand-name{font-size:13px;font-weight:600;}
+  .sponsored{font-size:11px;color:var(--text-sec);}
+  .menu-icon{color:var(--text-sec);font-size:16px;cursor:pointer;}
+
+  .caption-wrap{padding:0 16px 12px;}
+  .caption-text{font-size:13px;line-height:1.4;margin:0 0 8px;}
+  .flag-highlight-open{color:var(--medium);text-decoration:underline;text-decoration-color:var(--medium);cursor:pointer;}
+  .flag-highlight-resolved{color:var(--text-pri);text-decoration:none;cursor:pointer;}
+  .flag-highlight-dismissed{color:var(--text-sec);text-decoration:underline;text-decoration-style:dotted;cursor:pointer;}
+  .flag-highlight-legal{color:var(--accent);text-decoration:underline;cursor:pointer;}
+  .disclosure-flag{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:var(--radius-sm);
+    font-size:12px;font-weight:500;transition:background .15s,border-color .15s,color .15s;}
+  .disclosure-flag.flag-open{background:var(--high-bg);border:1px dashed var(--high);color:#a30d19;}
+  .disclosure-flag.flag-resolved{background:var(--success-bg);border:1px solid var(--success);color:var(--success);}
+  .disclosure-flag.flag-dismissed{background:var(--chip-bg);border:1px solid var(--border);color:var(--text-sec);}
+  .disclosure-flag.flag-legal{background:var(--accent-light);border:1px solid var(--accent);color:var(--accent);}
+
+  .creative{background:#ece7ff;padding:32px 24px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;}
+  .creative h3{font-size:22px;font-weight:700;margin:0;line-height:1.25;}
+  .cta-btn{background:var(--accent);color:#fff;font-size:13px;font-weight:600;padding:10px 20px;border-radius:100px;border:none;cursor:pointer;}
+  .cta-btn:hover{background:#6a4bf0;}
+
+  .post-footer{display:flex;align-items:center;gap:14px;padding:10px 16px 14px;color:var(--text-sec);}
+  .post-footer span:first-of-type{margin-right:0;}
+  .footer-icon{font-size:15px;cursor:pointer;}
+  .likes{margin-left:auto;font-size:12px;font-weight:500;}
+
+  /* ---------- Issues panel ---------- */
+  .issues-panel{width:380px;flex:0 0 380px;display:flex;flex-direction:column;min-height:0;}
+  .issues-scroll{flex:1;min-height:0;overflow-y:auto;padding:16px;}
+  .bulk-bar{flex:0 0 auto;display:flex;flex-direction:column;gap:8px;
+    padding:12px 16px;border-top:1px solid var(--border);background:var(--bg);}
+  .bulk-comment{width:100%;font-family:inherit;font-size:12px;color:var(--text-pri);resize:none;
+    border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;outline:none;background:var(--panel);}
+  .bulk-comment:focus{border-color:var(--accent);background:var(--bg);}
+  .bulk-comment::placeholder{color:var(--text-sec);}
+  .bulk-actions-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .bulk-info{font-size:12px;color:var(--text-sec);font-weight:500;}
+  .bulk-send{padding:8px 14px;}
+  .bulk-send:disabled{background:var(--chip-bg);color:var(--text-sec);cursor:not-allowed;}
+  .issues-title-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .issues-title-row h2{font-size:16px;font-weight:600;margin:0;}
+  .open-count{font-size:12px;font-weight:500;color:var(--text-sec);}
+  .meta-row-text{display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:12px;color:var(--text-sec);
+    flex-wrap:wrap;line-height:1.4;}
+  .meta-row-text .meta-item{display:inline-flex;align-items:center;gap:5px;}
+  .meta-row-text .meta-icon{font-size:12px;}
+  .meta-row-text b{font-weight:700;}
+  .meta-row-text b.deadline-strong{color:var(--medium);}
+  .meta-row-text b.confidence-strong{color:var(--accent);}
+  .meta-sep{color:var(--border);}
+
+  .stale-banner{display:flex;gap:8px;align-items:flex-start;background:var(--medium-bg);border:1px dashed var(--medium);
+    border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;color:#8a5a06;line-height:1.5;margin-bottom:14px;}
+  .stale-banner b{display:block;margin-bottom:2px;}
+
+  .sev-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+  .sev-chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:500;padding:5px 10px;
+    border-radius:100px;cursor:pointer;border:none;font-family:inherit;transition:background .15s,color .15s,opacity .15s;}
+  .sev-chip .dot{font-size:9px;}
+  .sev-chip.high.active{background:var(--high-bg);color:var(--high);}
+  .sev-chip.medium.active{background:var(--medium-bg);color:var(--medium);}
+  .sev-chip:not(.active){background:var(--chip-bg);color:var(--text-sec);opacity:.55;}
+  .issue-card{border:1px solid var(--border);border-radius:var(--radius-md);padding:12px;margin-bottom:12px;
+    background:var(--bg);cursor:pointer;transition:border-color .15s,background .15s;}
+  .issue-card.severity-high{border-color:var(--high);}
+  .issue-card.severity-medium{border-color:var(--border);}
+  .issue-card.status-resolved{border-color:var(--success);background:var(--success-bg);}
+  .issue-card.status-dismissed{border-color:var(--border);background:var(--panel);}
+  .issue-card.status-prepared,.issue-card.status-pending-legal,.issue-card.status-in-progress{border-color:var(--accent);background:var(--accent-light);}
+  .issue-card.status-changes-requested{border-color:var(--medium);background:var(--medium-bg);}
+  .issue-card.status-escalated{border-color:var(--slate);background:var(--slate-bg);}
+  .issue-card .card-head{display:flex;align-items:flex-start;gap:8px;}
+  .issue-checkbox{width:16px;height:16px;margin:2px 0 0;flex:0 0 16px;accent-color:var(--accent);cursor:pointer;}
+  .issue-checkbox:disabled{cursor:not-allowed;opacity:.35;}
+  .issue-card .card-head .sev-icon{font-size:12px;margin-top:2px;cursor:pointer;}
+  .issue-card.severity-high .sev-icon{color:var(--high);}
+  .issue-card.severity-medium .sev-icon{color:var(--medium);}
+  .issue-card .title-col{flex:1;cursor:pointer;}
+  .issue-card .title-col h4{font-size:13px;font-weight:600;margin:0 0 5px;}
+  .issue-card .chip-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+  .issue-card .chevron{font-size:12px;color:var(--text-sec);transition:transform .2s;margin-top:2px;cursor:pointer;}
+  .issue-card.expanded .chevron{transform:rotate(0deg);}
+  .issue-card .card-body{max-height:0;overflow:hidden;opacity:0;transition:max-height .25s ease,opacity .2s ease;cursor:default;}
+  .issue-card.expanded .card-body{max-height:900px;opacity:1;margin-top:10px;}
+  .card-body p.desc{font-size:12px;line-height:1.5;color:var(--text-sec);margin:0 0 10px;}
+  .card-body .evidence-label{font-size:10px;font-weight:600;color:var(--text-sec);margin:10px 0 4px;text-transform:none;}
+  .card-body .evidence-label:first-child{margin-top:0;}
+  .card-body .evidence-link{display:block;font-size:11px;font-weight:500;color:var(--accent);text-decoration:none;margin-bottom:4px;cursor:pointer;background:none;border:none;padding:0;font-family:inherit;}
+  .card-body .evidence-link:hover{text-decoration:underline;}
+  .hard-note{display:flex;gap:6px;align-items:flex-start;background:var(--panel);border-radius:var(--radius-sm);
+    padding:8px 10px;font-size:11px;font-weight:500;color:var(--text-sec);line-height:1.4;margin:10px 0;}
+  .soft-fix{background:var(--panel);border-radius:var(--radius-sm);padding:8px 10px;font-size:11px;color:var(--text-sec);
+    margin:10px 0;line-height:1.5;}
+  .soft-fix b{color:var(--text-pri);}
+  .actions-row{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap;}
+  .action-btn{font-size:11px;font-weight:500;padding:8px 10px;border-radius:var(--radius-sm);cursor:pointer;font-family:inherit;border:none;}
+  .action-btn.outline{background:var(--bg);border:1px solid var(--border);color:var(--text-sec);}
+  .action-btn.outline:hover{background:var(--chip-bg);}
+  .action-btn.primary{background:var(--accent);color:#fff;flex:1;}
+  .action-btn.primary:hover{background:#6a4bf0;}
+  .action-btn:disabled{background:var(--chip-bg);color:var(--text-sec);cursor:not-allowed;}
+  .actions-decided{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;}
+  .decided-label{font-size:11px;font-weight:500;color:var(--text-sec);}
+  .status-pill{font-size:10px;font-weight:600;padding:3px 8px;border-radius:100px;white-space:nowrap;}
+  .status-pill.status-resolved{background:var(--success-bg);color:var(--success);}
+  .status-pill.status-dismissed{background:var(--chip-bg);color:var(--text-sec);}
+  .status-pill.status-prepared,.status-pill.status-pending-legal,.status-pill.status-in-progress{background:var(--accent-light);color:var(--accent);}
+  .status-pill.status-changes-requested{background:var(--medium-bg);color:#8a5a06;}
+  .status-pill.status-escalated{background:var(--slate-bg);color:var(--slate);}
+  .status-pill.status-superseded{background:var(--chip-bg);color:var(--text-sec);}
+  .status-pill.status-needs-review{background:var(--chip-bg);color:var(--text-sec);}
+  .empty-state{text-align:center;color:var(--text-sec);font-size:12px;padding:40px 0;}
+
+  .alt-list{display:none;flex-direction:column;gap:6px;margin:8px 0;}
+  .alt-list.show{display:flex;}
+  .alt-option{border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;font-size:11px;cursor:pointer;background:var(--bg);}
+  .alt-option:hover{border-color:var(--accent);}
+  .alt-option.selected{border-color:var(--accent);background:var(--accent-light);font-weight:600;}
+
+  /* ---------- Right nav strip ---------- */
+  .nav-strip{width:56px;flex:0 0 56px;background:var(--panel);display:flex;flex-direction:column;
+    align-items:center;gap:16px;padding-top:16px;}
+  .nav-icon{width:40px;height:40px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;
+    position:relative;font-size:17px;color:var(--text-sec);cursor:pointer;background:none;border:none;}
+  .nav-icon.active{background:var(--accent-light);color:var(--accent);}
+  .nav-icon .badge{position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:50%;background:var(--high);
+    color:#fff;font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="back-icon">←</span>
+      <span class="doc-title">NuraCalm — Launch Social Post</span>
+      <span class="pill status" id="statusPill">In Review</span>
+    </div>
+    <button class="btn btn-primary">Share</button>
+  </header>
+
+  <div class="content-row">
+
+    <!-- LEFT: Versions -->
+    <aside class="left-panel">
+      <div class="panel-header">
+        <h2>Versions</h2>
+        <button class="add-version" title="Add version">+</button>
+      </div>
+
+      <div id="versionsContainer">
+        <div class="version-card current" id="versionCard2">
+          <div class="version-name-row">
+            <div class="version-name-left">
+              <span class="version-name" data-default="Version 2">Version 2</span>
+              <span class="rename-icon" title="Rename">✎</span>
+            </div>
+            <span class="current-chip">Current</span>
+          </div>
+          <p class="version-meta">Edited by Sarah Kim</p>
+          <p class="version-meta small">Jan 28, 2026 · 2:32 PM</p>
+          <div class="version-status-slot" id="v2StatusSlot"></div>
+        </div>
+
+        <div class="version-card" id="versionCard1">
+          <div class="version-name-row">
+            <div class="version-name-left">
+              <span class="version-name" data-default="Version 1">Version 1</span>
+              <span class="rename-icon" title="Rename">✎</span>
+            </div>
+          </div>
+          <p class="version-meta">Edited by Sarah Kim</p>
+          <p class="version-meta small">Jan 28, 2026 · 9:10 AM</p>
+          <div class="version-status-slot" id="v1StatusSlot"></div>
+        </div>
+      </div>
+
+      <div class="audit-mini">
+        <h2>Audit trail</h2>
+        <ul class="audit-list" id="auditList"></ul>
+      </div>
+    </aside>
+
+    <div class="v-divider"></div>
+
+    <!-- CENTER: Canvas -->
+    <main class="center-column">
+      <div class="toolbar">
+        <span>−</span><span class="zoom-pct">100%</span><span>+</span><span>⤢</span><span>✎</span><span>💬</span><span>⌕</span>
+      </div>
+      <div class="canvas-bg">
+        <div class="post-card">
+          <div class="post-header">
+            <div class="avatar">NC</div>
+            <div class="name-col">
+              <div class="brand-name">NuraCalm</div>
+              <div class="sponsored">Sponsored</div>
+            </div>
+            <span class="menu-icon">⋯</span>
+          </div>
+
+          <div class="caption-wrap">
+            <p class="caption-text">Introducing NuraCalm — the sleep aid that's
+              <span class="flag-highlight-open" id="claimHighlight" title="Substantiation file only supports 'clinically studied'">clinically proven</span>
+              to help you fall asleep faster and wake up refreshed. 🌙✨ Join thousands already sleeping better. Shop now and get 20% off your first order! 👉 Link in bio</p>
+            <div class="disclosure-flag flag-open" id="disclosureFlag">⚠ Required regional disclosure — missing</div>
+          </div>
+
+          <div class="creative">
+            <h3>Fall asleep faster.<br>Naturally.</h3>
+            <button class="cta-btn">Shop NuraCalm</button>
+          </div>
+
+          <div class="post-footer">
+            <span class="footer-icon">🤍</span>
+            <span class="footer-icon">💬</span>
+            <span class="footer-icon">↗</span>
+            <span class="likes">1,204 likes</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div class="v-divider"></div>
+
+    <!-- RIGHT: Issues panel -->
+    <section class="issues-panel">
+      <div class="issues-scroll">
+        <div class="issues-title-row">
+          <h2>Issues</h2>
+          <span class="open-count" id="openCount">2 open</span>
+        </div>
+
+        <div class="meta-row-text">
+          <span class="meta-item"><span class="meta-icon">⏱</span>Publish in <b class="deadline-strong">2 days</b> · Jan 30, 9:00 AM</span>
+          <span class="meta-sep">·</span>
+          <span class="meta-item"><span class="meta-icon">◐</span>AI confidence <b class="confidence-strong">92%</b></span>
+        </div>
+
+        <div class="stale-banner" id="staleBanner" style="display:none;">
+          ⚠ <span><b>Content changed after approval</b><span class="msg2"></span></span>
+        </div>
+
+        <div class="sev-row" id="sevRow">
+          <button class="sev-chip high active" data-severity="high"><span class="dot">●</span><span class="sev-count">1</span> High</button>
+          <button class="sev-chip medium active" data-severity="medium"><span class="dot">●</span><span class="sev-count">1</span> Medium</button>
+        </div>
+
+        <div id="issueList">
+          <div class="issue-card severity-high expanded" data-type="regulatory" data-severity="high" data-status="needs-review" id="card-disclosure">
+            <div class="card-head">
+              <input type="checkbox" class="issue-checkbox" id="chk-disclosure">
+              <span class="sev-icon" onclick="toggleCard(document.getElementById('card-disclosure'))">▲</span>
+              <div class="title-col" onclick="toggleCard(document.getElementById('card-disclosure'))">
+                <h4>Missing required regional disclosure</h4>
+                <div class="chip-row">
+                  <span class="pill" style="background:var(--high-bg);color:var(--high);font-size:10px;padding:3px 8px;border-radius:100px;font-weight:500;">High</span>
+                  <span class="pill" style="background:var(--chip-bg);color:var(--text-sec);font-size:10px;padding:3px 8px;border-radius:100px;font-weight:500;">Regulatory</span>
+                  <span class="status-pill-slot"></span>
+                </div>
+              </div>
+              <span class="chevron" onclick="toggleCard(document.getElementById('card-disclosure'))">▾</span>
+            </div>
+            <div class="card-body">
+              <p class="desc">This post promotes a health-related product but does not include the disclosure required for the customer's region, under FTC Endorsement &amp; Disclosure Guidelines (16 CFR 255). This is a strict regulatory requirement — not a judgment call.</p>
+              <p class="evidence-label">Evidence</p>
+              <a class="evidence-link">📄 FTC Endorsement &amp; Disclosure Guidelines — §255.5</a>
+              <a class="evidence-link">📄 Regional Compliance Checklist v3</a>
+              <p class="evidence-label">Issue vs. resolution</p>
+              <div class="soft-fix"><b>Issue:</b> the disclosure is missing. <b>Resolution</b> is a separate step below, and still needs a Legal decision even once proposed.</div>
+              <div class="card-dynamic" id="dyn-disclosure"></div>
+            </div>
+          </div>
+
+          <div class="issue-card severity-medium" data-type="substantiation" data-severity="medium" data-status="needs-review" id="card-claim">
+            <div class="card-head">
+              <input type="checkbox" class="issue-checkbox" id="chk-claim">
+              <span class="sev-icon" onclick="toggleCard(document.getElementById('card-claim'))">●</span>
+              <div class="title-col" onclick="toggleCard(document.getElementById('card-claim'))">
+                <h4>Unsubstantiated claim: &lsquo;clinically proven&rsquo;</h4>
+                <div class="chip-row">
+                  <span class="pill" style="background:var(--medium-bg);color:var(--medium);font-size:10px;padding:3px 8px;border-radius:100px;font-weight:500;">Medium</span>
+                  <span class="pill" style="background:var(--chip-bg);color:var(--text-sec);font-size:10px;padding:3px 8px;border-radius:100px;font-weight:500;">Substantiation</span>
+                  <span class="status-pill-slot"></span>
+                </div>
+              </div>
+              <span class="chevron" onclick="toggleCard(document.getElementById('card-claim'))">▸</span>
+            </div>
+            <div class="card-body">
+              <p class="desc">The post claims NuraCalm is "clinically proven" to help users fall asleep faster. The current substantiation file only supports the phrase "clinically studied" — this claim is stronger than the data backs.</p>
+              <p class="evidence-label">Evidence</p>
+              <a class="evidence-link">📄 Substantiation File — NuraCalm Sleep Study 2025</a>
+              <div class="soft-fix">Suggested fix: replace <b>"clinically proven"</b> → <b>"clinically studied"</b></div>
+              <div class="card-dynamic" id="dyn-claim"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="empty-state" id="emptyState" style="display:none;">No issues in this category.</div>
+      </div>
+
+      <div class="bulk-bar">
+        <textarea class="bulk-comment" id="bulkComment" rows="2" placeholder="Add a comment for Legal (optional)" style="display:none;"></textarea>
+        <div class="bulk-actions-row">
+          <span class="bulk-info" id="bulkInfo">Select issues to send them to Legal together</span>
+          <button class="btn btn-primary bulk-send" id="bulkSendBtn" disabled>Send to Legal</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="v-divider"></div>
+
+    <!-- RIGHT: vertical nav -->
+    <nav class="nav-strip">
+      <button class="nav-icon active" title="Issues">☰</button>
+      <button class="nav-icon" title="Chat with Legal">💬<span class="badge">1</span></button>
+      <button class="nav-icon" title="Info">ⓘ</button>
+    </nav>
+
+  </div>
+</div>
+
+<script>
+  /* ============================================================
+     Accordion + severity filter (unchanged behavior)
+  ============================================================ */
+  function toggleCard(card){
+    card.classList.toggle('expanded');
+    var chevron = card.querySelector('.chevron');
+    chevron.textContent = card.classList.contains('expanded') ? '▾' : '▸';
+  }
+
+  function applyFilters(){
+    var activeSeverities = Array.from(document.querySelectorAll('.sev-chip.active')).map(function(c){ return c.dataset.severity; });
+    var cards = document.querySelectorAll('.issue-card');
+    var visible = 0;
+    cards.forEach(function(card){
+      var show = activeSeverities.indexOf(card.dataset.severity) !== -1;
+      card.style.display = show ? '' : 'none';
+      if(show) visible++;
+    });
+    document.getElementById('emptyState').style.display = visible === 0 ? 'block' : 'none';
+  }
+  document.getElementById('sevRow').addEventListener('click', function(e){
+    var btn = e.target.closest('.sev-chip');
+    if(!btn) return;
+    btn.classList.toggle('active');
+    applyFilters();
+  });
+
+  /* ============================================================
+     Audit trail
+  ============================================================ */
+  function nowLabel(){
+    var d = new Date();
+    return d.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
+  }
+  var auditEntries = [
+    { time: '2:32 PM', text: 'Sarah Kim edited content', sub: 'Created Version 2' },
+    { time: '2:33 PM', text: 'AI review completed', sub: '2 issues detected' }
+  ];
+  function renderAudit(){
+    var el = document.getElementById('auditList');
+    el.innerHTML = auditEntries.map(function(e){
+      return '<li class="audit-item"><span class="audit-dot"></span>' +
+        '<div><div class="audit-time">' + e.time + '</div>' +
+        '<div class="audit-text">' + e.text + (e.sub ? '<div class="sub">' + e.sub + '</div>' : '') + '</div></div></li>';
+    }).join('');
+  }
+  function logAudit(text, sub){
+    auditEntries.push({ time: nowLabel(), text: text, sub: sub || '' });
+    renderAudit();
+  }
+  renderAudit();
+
+  /* ============================================================
+     Canonical status labels (section 12)
+  ============================================================ */
+  var STATUS_LABELS = {
+    'needs-review': 'Needs Review',
+    'in-progress': 'In Progress',
+    'prepared': 'Pending Legal Review',
+    'pending-legal': 'Pending Legal Review',
+    'changes-requested': 'Changes Requested',
+    'escalated': 'Escalated',
+    'resolved': 'Resolved'
+  };
+
+  /* ============================================================
+     Version logic
+  ============================================================ */
+  var currentVersionId = 2;
+  var approvedVersionId = null;
+  var versionApprovalStale = false;
+
+  function setVersionBadge(versionNum, text, cls){
+    var slot = document.getElementById('v' + versionNum + 'StatusSlot');
+    if(!slot) return;
+    slot.innerHTML = text ? '<span class="status-pill status-' + cls + '">' + text + '</span>' : '';
+  }
+  setVersionBadge(1, 'Superseded', 'superseded');
+
+  function markVersionApproved(versionNum){
+    approvedVersionId = versionNum;
+    versionApprovalStale = false;
+    setVersionBadge(versionNum, 'Approved', 'resolved');
+    logAudit('Version ' + versionNum + ' approved');
+    recomputeReadiness();
+  }
+
+  function wireVersionCard(card){
+    card.addEventListener('click', function(e){
+      if(e.target.classList.contains('rename-icon') || e.target.isContentEditable) return;
+    });
+    var icon = card.querySelector('.rename-icon');
+    var nameSpan = card.querySelector('.version-name');
+    icon.addEventListener('click', function(e){
+      e.stopPropagation();
+      nameSpan.contentEditable = 'true';
+      nameSpan.focus();
+      document.execCommand('selectAll', false, null);
+    });
+    nameSpan.addEventListener('blur', function(){
+      nameSpan.contentEditable = 'false';
+      if(nameSpan.textContent.trim() === '') nameSpan.textContent = nameSpan.dataset.default;
+    });
+    nameSpan.addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){ e.preventDefault(); nameSpan.blur(); }
+    });
+  }
+  document.querySelectorAll('.version-card').forEach(wireVersionCard);
+
+  function showStaleBanner(oldId){
+    var b = document.getElementById('staleBanner');
+    b.querySelector('.msg2').textContent = ' — Legal approval for Version ' + oldId + ' is no longer valid for this version.';
+    b.style.display = 'flex';
+  }
+
+  function createNewVersionAfterEdit(){
+    if(approvedVersionId !== currentVersionId) return;
+    var oldId = currentVersionId;
+    var newId = oldId + 1;
+    var oldCard = document.getElementById('versionCard' + oldId);
+    if(oldCard){
+      oldCard.classList.remove('current');
+      var chip = oldCard.querySelector('.current-chip');
+      if(chip) chip.remove();
+    }
+    var container = document.getElementById('versionsContainer');
+    var newCard = document.createElement('div');
+    newCard.className = 'version-card current';
+    newCard.id = 'versionCard' + newId;
+    newCard.innerHTML =
+      '<div class="version-name-row">' +
+        '<div class="version-name-left"><span class="version-name" data-default="Version ' + newId + '">Version ' + newId + '</span><span class="rename-icon" title="Rename">✎</span></div>' +
+        '<span class="current-chip">Current</span>' +
+      '</div>' +
+      '<p class="version-meta">Edited by Sarah Kim</p>' +
+      '<p class="version-meta small">Jan 28, 2026 · ' + nowLabel() + '</p>' +
+      '<div class="version-status-slot" id="v' + newId + 'StatusSlot"></div>';
+    container.insertBefore(newCard, container.firstChild);
+    wireVersionCard(newCard);
+    currentVersionId = newId;
+    versionApprovalStale = true;
+    setVersionBadge(newId, 'Needs Review', 'needs-review');
+    showStaleBanner(oldId);
+    logAudit('Content edited after approval', 'Version ' + newId + ' created');
+    recomputeReadiness();
+  }
+
+  /* ============================================================
+     Ready-to-publish gate (section 11)
+  ============================================================ */
+  function recomputeReadiness(){
+    var softResolved = claimState.status === 'resolved';
+    var hardResolved = disclosureState.status === 'resolved';
+    var versionOk = approvedVersionId === currentVersionId && !versionApprovalStale;
+    var ready = softResolved && hardResolved && versionOk;
+    var pill = document.getElementById('statusPill');
+    if(ready){
+      pill.textContent = 'Ready to Publish ✓';
+      pill.className = 'pill ready';
+    } else {
+      pill.textContent = 'In Review';
+      pill.className = 'pill status';
+    }
+  }
+
+  /* ============================================================
+     Issue counts
+  ============================================================ */
+  function recomputeCounts(){
+    var cards = document.querySelectorAll('.issue-card');
+    var openTotal = 0, openHigh = 0, openMedium = 0;
+    cards.forEach(function(c){
+      if(c.dataset.status !== 'resolved'){
+        openTotal++;
+        if(c.dataset.severity === 'high') openHigh++;
+        if(c.dataset.severity === 'medium') openMedium++;
+      }
+    });
+    document.getElementById('openCount').textContent = openTotal + ' open';
+    document.querySelector('.sev-chip.high .sev-count').textContent = openHigh;
+    document.querySelector('.sev-chip.medium .sev-count').textContent = openMedium;
+  }
+
+  /* ============================================================
+     Bulk bar
+  ============================================================ */
+  function updateBulkBar(){
+    var checked = document.querySelectorAll('.issue-checkbox:checked');
+    var info = document.getElementById('bulkInfo');
+    var btn = document.getElementById('bulkSendBtn');
+    var commentBox = document.getElementById('bulkComment');
+    if(checked.length === 0){
+      info.textContent = 'Select issues to send them to Legal together';
+      btn.disabled = true;
+      commentBox.style.display = 'none';
+    } else {
+      info.textContent = checked.length + (checked.length === 1 ? ' issue' : ' issues') + ' selected';
+      btn.disabled = false;
+      commentBox.style.display = 'block';
+    }
+  }
+  document.querySelectorAll('.issue-checkbox').forEach(function(cb){
+    cb.addEventListener('change', updateBulkBar);
+  });
+  document.getElementById('bulkSendBtn').addEventListener('click', function(){
+    var comment = document.getElementById('bulkComment').value.trim();
+    document.querySelectorAll('.issue-checkbox:checked').forEach(function(cb){
+      var card = cb.closest('.issue-card');
+      var kind = card.id === 'card-disclosure' ? 'disclosure' : 'claim';
+      if(comment) state(kind).commentText = comment;
+      sendToLegal(kind);
+    });
+    document.getElementById('bulkComment').value = '';
+    updateBulkBar();
+  });
+
+  /* ============================================================
+     Canvas sync
+  ============================================================ */
+  function mapFlagClass(status){
+    if(status === 'resolved') return 'resolved';
+    if(status === 'needs-review' || status === 'changes-requested') return 'open';
+    return 'legal'; // prepared / pending-legal / escalated / in-progress
+  }
+  function updateDisclosureFlag(status, text, variant){
+    var el = document.getElementById('disclosureFlag');
+    el.className = 'disclosure-flag flag-' + mapFlagClass(status);
+    var map = {
+      'needs-review': '⚠ Required regional disclosure — missing',
+      'in-progress': '⏳ Re-checking disclosure wording…',
+      'prepared': '⏳ Disclosure prepared — pending Legal review: “' + text + '”',
+      'pending-legal': '⏳ Disclosure sent to Legal for review: “' + text + '”',
+      'changes-requested': '✎ Legal requested changes to this disclosure',
+      'escalated': '↗ Disclosure escalated to Compliance Lead',
+      'resolved': variant === 'override' ? '⚖ Requirement overridden by Legal — no disclosure added' : '✓ Disclosure approved: “' + text + '”'
+    };
+    el.textContent = map[status] || map['needs-review'];
+  }
+  function updateClaimHighlight(status, text){
+    var el = document.getElementById('claimHighlight');
+    el.className = 'flag-highlight-' + mapFlagClass(status);
+    if(text) el.textContent = text;
+  }
+
+  /* ============================================================
+     Shared per-issue state machine (disclosure = Hard, claim = Soft)
+  ============================================================ */
+  var disclosureState = {
+    status: 'needs-review',
+    proposedText: 'Paid partnership with NuraCalm',
+    showAlts: false,
+    editing: false,
+    showWithdrawConfirm: false,
+    showChangesForm: false,
+    showOverrideForm: false,
+    showEscalateForm: false,
+    comment: '',
+    decidedNote: '',
+    showCommentBox: false,
+    commentText: ''
+  };
+  var claimState = {
+    status: 'needs-review',
+    currentText: 'clinically proven',
+    editing: false,
+    showWithdrawConfirm: false,
+    showChangesForm: false,
+    showOverrideForm: false,
+    showEscalateForm: false,
+    comment: '',
+    decidedNote: '',
+    showCommentBox: false,
+    commentText: ''
+  };
+  function state(kind){ return kind === 'disclosure' ? disclosureState : claimState; }
+  function render(kind){ if(kind === 'disclosure') renderDisclosure(); else renderClaim(); }
+  function issueLabel(kind){ return kind === 'disclosure' ? 'Missing required regional disclosure' : "Unsubstantiated claim: 'clinically proven'"; }
+
+  function altOptionHtml(kind, label){
+    var s = state(kind);
+    var selected = s.proposedText === label;
+    return '<div class="alt-option' + (selected ? ' selected' : '') + '" onclick="selectAlt(\'' + kind + '\',\'' + label.replace(/'/g, "\\'") + '\')">' + label + (selected ? ' ✓' : '') + '</div>';
+  }
+
+  function renderCommentBlock(kind){
+    var s = state(kind);
+    var h = '<p class="evidence-label">Comment</p>';
+    if(s.commentText){
+      h += '<div class="soft-fix">💬 “' + s.commentText + '” <a class="evidence-link" style="display:inline;margin-left:4px;" onclick="toggleCommentBox(\'' + kind + '\')">Edit</a></div>';
+    } else if(s.showCommentBox){
+      h += '<textarea class="bulk-comment" style="display:block;" id="commentInput-' + kind + '" rows="2" placeholder="e.g. Does this disclosure also apply to NY audiences?"></textarea>' +
+        '<div class="actions-row" style="margin-top:8px;"><button class="action-btn outline" onclick="toggleCommentBox(\'' + kind + '\')">Cancel</button><button class="action-btn primary" onclick="saveComment(\'' + kind + '\')">Save comment</button></div>';
+    } else {
+      h += '<a class="evidence-link" onclick="toggleCommentBox(\'' + kind + '\')">💬 Add a comment</a>';
+    }
+    return h;
+  }
+  function toggleCommentBox(kind){ var s = state(kind); s.showCommentBox = !s.showCommentBox; render(kind); }
+  function saveComment(kind){
+    var val = document.getElementById('commentInput-' + kind).value.trim();
+    if(!val) return;
+    var s = state(kind);
+    s.commentText = val;
+    s.showCommentBox = false;
+    render(kind);
+  }
+
+  function renderPendingLegalBlock(kind){
+    return '<div class="hard-note">📤 <span><b>Resolution submitted to Legal</b> — awaiting decision. The content itself is not yet approved. This can no longer be edited or withdrawn from Marketing’s side.</span></div>';
+  }
+
+  function wireDynamicInputs(kind){
+    var overrideInp = document.getElementById('overrideInput-' + kind);
+    if(overrideInp){
+      overrideInp.addEventListener('input', function(){
+        var btn = document.getElementById('overrideConfirmBtn-' + kind);
+        if(btn) btn.disabled = this.value.trim().length === 0;
+      });
+    }
+  }
+
+  function applyCardChrome(card, s){
+    card.dataset.status = s.status;
+    card.classList.remove('status-resolved', 'status-prepared', 'status-pending-legal', 'status-changes-requested', 'status-escalated', 'status-in-progress');
+    var pillSlot = card.querySelector('.status-pill-slot');
+    var checkbox = card.querySelector('.issue-checkbox');
+    if(s.status === 'needs-review'){
+      pillSlot.innerHTML = '';
+      checkbox.disabled = false;
+    } else {
+      card.classList.add('status-' + s.status);
+      pillSlot.innerHTML = '<span class="status-pill status-' + s.status + '">' + STATUS_LABELS[s.status] + '</span>';
+      checkbox.checked = false;
+      checkbox.disabled = true;
+    }
+  }
+
+  function renderDisclosure(){
+    var card = document.getElementById('card-disclosure');
+    var dyn = document.getElementById('dyn-disclosure');
+    var s = disclosureState;
+    applyCardChrome(card, s);
+
+    var html = '';
+    html += '<p class="evidence-label" style="margin-top:0;">Proposed resolution</p>';
+    html += '<div class="soft-fix">Add: <b>“' + s.proposedText + '”</b>' +
+      ((s.status === 'needs-review' || s.status === 'prepared' || s.status === 'resolved') ? ' <a class="evidence-link" style="display:inline;margin-left:6px;" onclick="toggleEdit(\'disclosure\')">Edit</a>' : '') +
+    '</div>';
+
+    if(s.editing){
+      html += '<textarea class="bulk-comment" style="display:block;" id="editInput-disclosure" rows="2">' + s.proposedText + '</textarea>' +
+        '<div class="actions-row" style="margin-top:8px;"><button class="action-btn outline" onclick="cancelEdit(\'disclosure\')">Cancel</button><button class="action-btn primary" onclick="saveEdit(\'disclosure\')">Save</button></div>';
+    }
+    if(s.showAlts){
+      html += '<div class="alt-list show">' +
+        altOptionHtml('disclosure', 'Paid partnership with NuraCalm') +
+        altOptionHtml('disclosure', 'Sponsored content') +
+        altOptionHtml('disclosure', '#ad') +
+      '</div>';
+    }
+
+    if(s.status === 'needs-review'){
+      html += '<div class="hard-note">🔒 <span>This is a Hard requirement — it can never be resolved by Marketing alone. A resolution must be prepared and sent to Legal for a decision.</span></div>';
+      html += '<div class="actions-row">' +
+        '<button class="action-btn outline" onclick="useSuggested(\'disclosure\')">Use suggested resolution</button>' +
+        '<button class="action-btn outline" onclick="toggleAlts(\'disclosure\')">Choose another</button>' +
+        '<button class="action-btn primary" onclick="sendToLegal(\'disclosure\')">Send to Legal</button>' +
+      '</div>';
+    } else if(s.status === 'prepared'){
+      html += '<div class="hard-note">🔒 <span>Resolution prepared, but this Hard issue is still not resolved until Legal reviews it.</span></div>';
+      html += '<div class="actions-row">' +
+        '<button class="action-btn outline" onclick="toggleAlts(\'disclosure\')">Choose another</button>' +
+        '<button class="action-btn primary" onclick="sendToLegal(\'disclosure\')">Send to Legal</button>' +
+      '</div>';
+    } else if(s.status === 'in-progress'){
+      html += '<div class="hard-note">⏳ <span>Re-checking compliance…</span></div>';
+    } else if(s.status === 'pending-legal'){
+      html += renderPendingLegalBlock('disclosure');
+    } else if(s.status === 'resolved'){
+      html += '<div class="actions-decided"><span class="decided-label">' + s.decidedNote + '</span><button class="action-btn outline" onclick="resetCard(\'disclosure\')">Change decision</button></div>';
+    }
+
+    html += renderCommentBlock('disclosure');
+    dyn.innerHTML = html;
+    wireDynamicInputs('disclosure');
+    recomputeCounts();
+    updateBulkBar();
+    recomputeReadiness();
+  }
+
+  function renderClaim(){
+    var card = document.getElementById('card-claim');
+    var dyn = document.getElementById('dyn-claim');
+    var s = claimState;
+    applyCardChrome(card, s);
+
+    var html = '';
+    if(s.editing){
+      html += '<p class="evidence-label" style="margin-top:0;">Edit wording</p>';
+      html += '<textarea class="bulk-comment" style="display:block;" id="editInput-claim" rows="2">' + s.currentText + '</textarea>' +
+        '<div class="actions-row" style="margin-top:8px;"><button class="action-btn outline" onclick="cancelEdit(\'claim\')">Cancel</button><button class="action-btn primary" onclick="saveEdit(\'claim\')">Save</button></div>';
+    }
+
+    if(s.status === 'needs-review'){
+      html += '<div class="actions-row">' +
+        '<button class="action-btn outline" onclick="claimKeepOriginal()">Keep original</button>' +
+        '<button class="action-btn outline" onclick="toggleEdit(\'claim\')">Edit</button>' +
+        '<button class="action-btn primary" onclick="claimAcceptSuggestion()">Accept suggestion</button>' +
+      '</div>' +
+      '<a class="evidence-link" style="margin-top:8px;" onclick="sendToLegal(\'claim\')">Uncertain? Send to Legal instead</a>';
+    } else if(s.status === 'in-progress'){
+      html += '<div class="hard-note">⏳ <span>Re-checking compliance…</span></div>';
+    } else if(s.status === 'pending-legal'){
+      html += renderPendingLegalBlock('claim');
+    } else if(s.status === 'resolved'){
+      html += '<div class="actions-decided"><span class="decided-label">' + s.decidedNote + '</span><a class="evidence-link" style="margin-left:8px;" onclick="toggleEdit(\'claim\')">Edit</a><button class="action-btn outline" onclick="resetCard(\'claim\')">Change decision</button></div>';
+    }
+
+    html += renderCommentBlock('claim');
+    dyn.innerHTML = html;
+    wireDynamicInputs('claim');
+    recomputeCounts();
+    updateBulkBar();
+    recomputeReadiness();
+  }
+
+  /* ---------- Edit (both kinds) ---------- */
+  function toggleEdit(kind){
+    var s = state(kind);
+    s.editing = !s.editing;
+    s.showAlts = false;
+    render(kind);
+  }
+  function cancelEdit(kind){
+    state(kind).editing = false;
+    render(kind);
+  }
+  function saveEdit(kind){
+    var val = document.getElementById('editInput-' + kind).value.trim();
+    if(!val) return;
+    var s = state(kind);
+    s.editing = false;
+    var wasVersionSensitive = (kind === 'disclosure' && approvedVersionId === currentVersionId) ||
+                               (kind === 'claim' && approvedVersionId === currentVersionId && s.status === 'resolved');
+    if(kind === 'disclosure') s.proposedText = val;
+    else s.currentText = val;
+    s.status = 'in-progress';
+    render(kind);
+    setTimeout(function(){
+      if(kind === 'disclosure'){
+        s.status = 'prepared';
+        updateDisclosureFlag('prepared', s.proposedText);
+        logAudit('Marketing edited disclosure wording', 'Recompliance check passed — Pending Legal Review');
+      } else {
+        s.status = 'resolved';
+        s.decidedNote = 'Edited & re-checked — resolved';
+        updateClaimHighlight('resolved', s.currentText);
+        logAudit('Marketing edited claim wording', 'AI re-check passed — Soft issue resolved');
+      }
+      if(wasVersionSensitive) createNewVersionAfterEdit();
+      render(kind);
+    }, 900);
+  }
+
+  /* ---------- Hard-only: suggested resolution / alternatives ---------- */
+  function useSuggested(kind){
+    var s = state(kind);
+    s.status = 'prepared';
+    s.showAlts = false;
+    logAudit('Marketing selected suggested disclosure', 'Hard issue → Pending Legal Review');
+    updateDisclosureFlag('prepared', s.proposedText);
+    render(kind);
+  }
+  function toggleAlts(kind){
+    var s = state(kind);
+    s.showAlts = !s.showAlts;
+    s.editing = false;
+    render(kind);
+  }
+  function selectAlt(kind, label){
+    var s = state(kind);
+    s.proposedText = label;
+    s.status = 'prepared';
+    s.showAlts = false;
+    logAudit('Marketing selected an alternative disclosure', '“' + label + '” · Hard issue → Pending Legal Review');
+    updateDisclosureFlag('prepared', label);
+    render(kind);
+  }
+
+  /* ---------- Soft-only: keep original / accept suggestion ---------- */
+  function claimKeepOriginal(){
+    claimState.status = 'resolved';
+    claimState.decidedNote = 'Kept original wording — resolved';
+    updateClaimHighlight('resolved', 'clinically proven');
+    logAudit('Marketing kept original wording', 'Soft issue resolved');
+    renderClaim();
+  }
+  function claimAcceptSuggestion(){
+    claimState.status = 'resolved';
+    claimState.currentText = 'clinically studied';
+    claimState.decidedNote = 'Replaced with “clinically studied” — resolved';
+    updateClaimHighlight('resolved', 'clinically studied');
+    logAudit('Marketing accepted AI recommendation', 'Soft issue resolved');
+    renderClaim();
+  }
+
+  /* ---------- Send to Legal / Withdraw (both kinds) ---------- */
+  function sendToLegal(kind){
+    var s = state(kind);
+    if(s.status === 'needs-review' && kind === 'disclosure'){
+      logAudit('Marketing selected suggested disclosure', 'Hard issue → Pending Legal Review');
+    }
+    s.status = 'pending-legal';
+    s.showWithdrawConfirm = false;
+    logAudit('Sent to Legal', 'Assigned to Legal');
+    if(kind === 'disclosure') updateDisclosureFlag('pending-legal', s.proposedText);
+    else updateClaimHighlight('pending-legal', s.currentText);
+    render(kind);
+  }
+  function resetCard(kind){
+    var s = state(kind);
+    s.status = 'needs-review';
+    s.comment = '';
+    s.decidedNote = '';
+    if(kind === 'disclosure') updateDisclosureFlag('needs-review', s.proposedText);
+    else updateClaimHighlight('needs-review', s.currentText);
+    logAudit((kind === 'disclosure' ? 'Disclosure' : 'Claim') + ' decision reset', 'For demo purposes');
+    render(kind);
+  }
+
+  /* ---------- Clicking the highlighted claim jumps to its card ---------- */
+  document.getElementById('claimHighlight').addEventListener('click', function(){
+    var card = document.getElementById('card-claim');
+    card.scrollIntoView({behavior:'smooth', block:'center'});
+    card.classList.add('expanded');
+    var chevron = card.querySelector('.chevron');
+    chevron.textContent = '▾';
+  });
+
+  /* ---------- Initial render ---------- */
+  renderDisclosure();
+  renderClaim();
+  recomputeReadiness();
+</script>
+</body>
+</html>
